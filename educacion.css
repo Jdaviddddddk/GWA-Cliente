@@ -50,3 +50,5 @@
 .edu-card-cta { font-size: 13px; font-weight: 800; color: var(--brand); margin-top: 2px; }
 .edu-resumen-curso { margin-bottom: 14px; }
 .edu-resumen-curso .edu-curso-head { margin-top: 0; }
+
+.edu-nivel-avance { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--text); }

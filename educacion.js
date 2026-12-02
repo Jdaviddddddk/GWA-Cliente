@@ -30,7 +30,27 @@ const EDU = (function () {
     return false;
   }
   const curso = id => (estado ? estado.cursos : []).find(c => c.curso === id);
-  const modsDe = c => c.niveles.flatMap(n => n.modulos);
+  const nivelesDe = c => Array.isArray(c.niveles) ? c.niveles : [];
+  const modulosDeNivel = n => Array.isArray(n.modulos) ? n.modulos : [];
+  const modsDe = c => nivelesDe(c).flatMap(modulosDeNivel);
+  const contarCompletados = modulos => modulos.filter(m => m.estado === 'completado').length;
+  function porcentajeDe(completados, total) {
+    if (!total) return 0;
+    return completados === total ? 100 : Math.min(99, Math.round(completados * 100 / total));
+  }
+  function avanceCurso(c) {
+    const modulos = modsDe(c);
+    const total = Math.max(modulos.length, Number(c.total) || 0);
+    const completados = modulos.length ? contarCompletados(modulos) : Math.max(0, Math.min(total, Number(c.completados) || 0));
+    return { total, completados, porcentaje: porcentajeDe(completados, total) };
+  }
+  function avanceNivel(n) {
+    const modulos = modulosDeNivel(n);
+    const total = modulos.length, completados = contarCompletados(modulos);
+    if (!total) return 'Sin módulos';
+    if (completados === total) return 'Nivel completado · ' + completados + ' de ' + total;
+    return completados + ' de ' + total + (total === 1 ? ' módulo completado' : ' módulos completados');
+  }
   const buscar = (cid, id) => { const c = curso(cid); const m = c && modsDe(c).find(x => x.id === id); return m ? Object.assign({ cursoId: cid }, m) : null; };
   function actualDelCurso(cid) { const c = curso(cid); if (!c) return null; const ms = modsDe(c); return ms.find(m => m.estado === 'en_curso') || ms.find(m => m.estado === 'disponible') || null; }
   function proximoDelCurso(cid, idActual) { // el siguiente módulo dentro del MISMO curso, si ya está desbloqueado
@@ -79,14 +99,15 @@ const EDU = (function () {
     if (!estado || !estado.cursos.length) { cont.innerHTML = '<p class="edu-vacio">Todavía no hay cursos disponibles para ti.</p>'; return; }
     let html = '';
     for (const c of estado.cursos) {
-      const img = urlImg(c.imagen), fin = c.porcentaje >= 100, ini = c.completados > 0;
+      const avance = avanceCurso(c);
+      const img = urlImg(c.imagen), fin = avance.porcentaje === 100, ini = avance.completados > 0;
       html += '<button class="edu-card" data-c="' + esc(c.curso) + '" aria-label="' + esc(c.titulo) + '">' +
         '<span class="edu-card-img"><span class="edu-card-ph">' + SVG.libro + '</span>' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
         (fin ? '<span class="edu-badge">✓ Completado</span>' : '') + '</span>' +
         '<span class="edu-card-body"><span class="edu-card-t">' + esc(c.titulo) + '</span>' +
         (c.descripcion ? '<span class="edu-card-d">' + esc(c.descripcion) + '</span>' : '') +
-        '<span class="edu-bar' + (fin ? ' edu-verde' : '') + '"><i style="width:' + c.porcentaje + '%"></i></span>' +
-        '<span class="edu-card-m"><span>' + c.completados + ' de ' + c.total + ' módulos</span><b>' + c.porcentaje + '%</b></span>' +
+        '<span class="edu-bar' + (fin ? ' edu-verde' : '') + '"><i style="width:' + avance.porcentaje + '%"></i></span>' +
+        '<span class="edu-card-m"><span>' + avance.completados + ' de ' + avance.total + ' módulos</span><b>' + avance.porcentaje + '%</b></span>' +
         '<span class="edu-card-cta">' + (fin ? 'Repasar curso' : ini ? 'Continuar' : 'Empezar') + ' →</span></span></button>';
     }
     cont.innerHTML = html;
@@ -98,15 +119,16 @@ const EDU = (function () {
   /* ---------- 2) módulos del curso elegido ---------- */
   function pintarCurso(cid) {
     const c = curso(cid); if (!c) return;
-    $('eduCursoH').textContent = c.titulo; $('eduCursoSub').textContent = c.completados + ' de ' + c.total + ' módulos completados';
-    const act = actualDelCurso(cid), fin = c.porcentaje >= 100;
-    let html = '<div class="card edu-resumen-curso"><div class="edu-curso-head"><h2>Tu avance</h2><span>' + c.porcentaje + '%</span></div>' +
-      '<div class="edu-bar' + (fin ? ' edu-verde' : '') + '"><i style="width:' + c.porcentaje + '%"></i></div>' +
+    const avance = avanceCurso(c);
+    $('eduCursoH').textContent = c.titulo; $('eduCursoSub').textContent = avance.completados + ' de ' + avance.total + ' módulos completados';
+    const act = actualDelCurso(cid), fin = avance.porcentaje === 100;
+    let html = '<div class="card edu-resumen-curso"><div class="edu-curso-head"><h2>Tu avance</h2><span>' + avance.porcentaje + '%</span></div>' +
+      '<div class="edu-bar' + (fin ? ' edu-verde' : '') + '"><i style="width:' + avance.porcentaje + '%"></i></div>' +
       (c.descripcion ? '<p class="edu-resumen" style="margin-top:8px;">' + esc(c.descripcion) + '</p>' : '') + '</div>';
     if (act) html += '<button class="btn btn-primary edu-continuar" id="eduContinuar">' + (act.estado === 'en_curso' ? 'Continuar: ' : 'Empezar: ') + esc(act.titulo) + '</button>';
-    for (const n of c.niveles) {
-      html += '<div class="edu-nivel">Nivel ' + esc(n.nivel) + '<small>' + esc(n.nombre) + '</small></div>';
-      for (const m of n.modulos) {
+    for (const n of nivelesDe(c)) {
+      html += '<div class="edu-nivel">Nivel ' + esc(n.nivel) + '<small>' + esc(n.nombre) + '</small><span class="edu-nivel-avance">' + avanceNivel(n) + '</span></div>';
+      for (const m of modulosDeNivel(n)) {
         const actual = !!act && act.id === m.id;
         const ico = m.estado === 'completado' ? SVG.check : m.estado === 'bloqueado' ? SVG.lock : SVG.play;
         const sub = m.estado === 'completado' ? 'Completado · ' + mmss(m.segundos) : m.estado === 'bloqueado' ? 'Se desbloquea al terminar el anterior' :
@@ -129,9 +151,9 @@ const EDU = (function () {
     const m = buscar(cid, id); if (!m) return;
     if (m.estado === 'bloqueado') { cfg.toast('Termina el módulo anterior para desbloquear este.'); return; }
     modAct = m; cursoAct = cid; iniciado = false; finEnviado = false; ultimoFin = 0; mensaje('');
-    const c = curso(cid), niv = c.niveles.find(n => n.modulos.some(x => x.id === id));
+    const c = curso(cid), niv = nivelesDe(c).find(n => modulosDeNivel(n).some(x => x.id === id));
     $('eduPlayerH').textContent = c.titulo; $('eduPlayerSub').textContent = 'Nivel ' + niv.nivel + ' · ' + niv.nombre;
-    $('eduModNivel').textContent = 'Módulo ' + (modsDe(c).findIndex(x => x.id === id) + 1) + ' de ' + c.total;
+    $('eduModNivel').textContent = 'Módulo ' + (modsDe(c).findIndex(x => x.id === id) + 1) + ' de ' + avanceCurso(c).total;
     $('eduModTitulo').textContent = m.titulo; $('eduModResumen').textContent = m.resumen || '';
     pintarEstadoModulo(); $('eduSiguiente').style.display = m.estado === 'completado' && proximoDelCurso(cid, id) ? '' : 'none';
     const v = $('eduVideo'); v.pause();
@@ -181,7 +203,9 @@ const EDU = (function () {
     const ok = await cargar(); const hay = ok && estado.cursos.length;
     tarjetas.forEach(t => { t.style.display = hay ? '' : 'none'; });
     if (!hay) return;
-    const tot = estado.cursos.reduce((a, c) => a + c.total, 0), hec = estado.cursos.reduce((a, c) => a + c.completados, 0), pct = tot ? Math.round(hec / tot * 100) : 0;
+    const avances = estado.cursos.map(avanceCurso);
+    const tot = avances.reduce((a, c) => a + c.total, 0), hec = avances.reduce((a, c) => a + c.completados, 0);
+    const pct = porcentajeDe(hec, tot);
     document.querySelectorAll('[data-edu-bar]').forEach(e => { e.style.width = pct + '%'; });
     document.querySelectorAll('[data-edu-txt]').forEach(e => { e.textContent = (estado.cursos.length === 1 ? '1 curso' : estado.cursos.length + ' cursos') + ' · ' + hec + ' de ' + tot + ' módulos completados'; });
   }
