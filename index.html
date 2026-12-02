@@ -453,6 +453,7 @@
     <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;">
       Te enviaremos un código de verificación por SMS al número que ingreses.
     </p>
+    <label id="permisoOrigen" hidden style="margin:12px 0;line-height:1.5"><input type="checkbox" id="compartirOrigen"> Autorizo a GWA a guardar en mi expediente el canal y la campaña por los que llegué.</label>
     <button class="btn btn-primary" onclick="enviarOTP()">Enviar código →</button>
   </div>
 </div>
@@ -905,6 +906,7 @@
 <div id="loader"><div class="spinner"></div><p id="loaderMsg">Cargando...</p></div>
 
 <script src="educacion.js"></script>
+<script src="origen-gwa.js"></script>
 <script>
 /* ══════════════════════════════════════════
    CONFIGURACIÓN
@@ -936,6 +938,20 @@ const ICONS = {
    SESIÓN
 ══════════════════════════════════════════ */
 let sesion = null;
+const origenGWA = GWAOrigen.leer(location.search);
+let campusPendiente = new URLSearchParams(location.search).get('destino') === 'campus';
+if (origenGWA) document.getElementById('permisoOrigen').hidden = false;
+if (campusPendiente) {
+  document.querySelector('#screenLogin h2').textContent = 'Campus GWA';
+  document.querySelector('#screenLogin .hero p').textContent = 'Ingresa para ver tus cursos y continuar donde quedaste.';
+}
+function seguirDesdePanel() {
+  if (campusPendiente && sesion && sesion.token) {
+    campusPendiente = false;
+    return EDU.abrir();
+  }
+  return EDU.refrescarEntrada();
+}
 try { sesion = JSON.parse(sessionStorage.getItem("gwa_sesion")); } catch(e){}
 
 /* ══════════════════════════════════════════
@@ -1012,7 +1028,11 @@ async function verificarOTP() {
   const tel = document.getElementById("inputTelefono").value.trim();
   showLoader("Verificando...");
   try {
-    const r = await post(WH.otp, { telefono: tel, otp });
+    const datos = { telefono: tel, otp };
+    if (origenGWA && document.getElementById('compartirOrigen').checked) {
+      datos.origen_web = {...origenGWA, consentimiento: true};
+    }
+    const r = await post(WH.otp, datos);
     if (r.ok) {
       sesion = { contactId: r.contactId, nombre: r.nombre.trim(), telefono: tel, token: r.token || null };
       sessionStorage.setItem("gwa_sesion", JSON.stringify(sesion));
@@ -1043,11 +1063,11 @@ async function cargarDashboard() {
       const ini = (sesion.nombre || "?")[0].toUpperCase();
       document.getElementById("spAvatar").textContent = ini;
       document.getElementById("spNombre").textContent = sesion.nombre || "Mi cuenta";
-      irA("screenSinProceso"); EDU.refrescarEntrada(); return;
+      irA("screenSinProceso"); seguirDesdePanel(); return;
     }
     renderDashboard(r);
     irA("screenDashboard");
-    EDU.refrescarEntrada();
+    seguirDesdePanel();
   } catch(e) { toast("Error de conexión"); irA("screenLogin"); }
 }
 
@@ -1372,6 +1392,7 @@ async function enviarAbono() {
 ══════════════════════════════════════════ */
 function cerrarSesion() {
   sesion = null; sessionStorage.removeItem("gwa_sesion");
+  document.getElementById('compartirOrigen').checked = false;
   document.getElementById("inputTelefono").value = "";
   document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
   irA("screenLogin");
