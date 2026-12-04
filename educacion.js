@@ -20,7 +20,12 @@ const EDU = (function () {
 
   async function api(ruta, cuerpo) {
     const token = cfg.getToken && cfg.getToken();
-    const r = await fetch(cfg.api + '/' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, cuerpo, { token })) });
+    // Límite de 45 s: si el servidor no responde se aborta y se trata como fallo de red
+    const ctrl = new AbortController(), lim = setTimeout(() => ctrl.abort(), 45000);
+    let r;
+    try { r = await fetch(cfg.api + '/' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, cuerpo, { token })), signal: ctrl.signal }); }
+    catch (e) { if (e && e.name === 'AbortError') { const err = new Error('timeout'); err.timeout = true; throw err; } throw e; }
+    finally { clearTimeout(lim); }
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
     if (r.status === 401 && cfg.onVencida) cfg.onVencida();
     return { status: r.status, j };
@@ -170,9 +175,37 @@ const EDU = (function () {
   function enviar(accion) {
     const v = $('eduVideo'), m = modAct; if (!m) return Promise.resolve({ status: 0, j: {} });
     const cuerpo = { curso: cursoAct, modulo: m.id, accion, posicion: Math.floor(v.currentTime || 0) };
-    enviando = enviando.then(() => api('edu-evento', cuerpo)).catch(() => ({ status: 0, j: {} }));
+    enviando = enviando.then(() => api('edu-evento', cuerpo)).catch(e => ({ status: 0, j: {}, timeout: !!(e && e.timeout) }));
     return enviando;
   }
+  /* Reintento real del último evento 'fin' que falló por red: al volver 'online' o a los 10 s, máximo 3 veces. */
+  let pendiente = null, reintentoTimer = null;
+  function programarReintento() {
+    clearTimeout(reintentoTimer);
+    if (!pendiente || pendiente.intentos >= 3) { pendiente = null; return false; }
+    reintentoTimer = setTimeout(reintentar, 10000);
+    return true;
+  }
+  async function reintentar() {
+    clearTimeout(reintentoTimer); reintentoTimer = null;
+    const p = pendiente; if (!p) return;
+    p.intentos++;
+    const r = await (enviando = enviando.then(() => api('edu-evento', p.cuerpo)).catch(e => ({ status: 0, j: {}, timeout: !!(e && e.timeout) })));
+    if (pendiente !== p) return;
+    if (r.status === 0) {
+      if (!programarReintento()) mensaje('No pudimos guardar tu avance. Revisa tu conexión y vuelve a ver el final del video.');
+      return;
+    }
+    pendiente = null;
+    const m = modAct;
+    if (r.status === 200 && r.j && r.j.completado && m && m.id === p.cuerpo.modulo && cursoAct === p.cuerpo.curso) {
+      m.estado = 'completado'; await cargar(); modAct = buscar(cursoAct, m.id) || m; pintarEstadoModulo();
+      mensaje(''); cfg.toast('¡Módulo completado!'); const s = proximoDelCurso(cursoAct, m.id); $('eduSiguiente').style.display = s ? '' : 'none';
+    } else if (m && m.id === p.cuerpo.modulo) {
+      mensaje((r.j && r.j.error) || 'No se pudo guardar tu avance.');
+    }
+  }
+  window.addEventListener('online', () => { if (pendiente) reintentar(); });
   function empezar() { if (iniciado || !modAct || modAct.estado === 'completado') return; iniciado = true; enviar('inicio'); }
   function pulso() { if (!iniciado || !modAct || modAct.estado === 'completado' || finEnviado) return; enviar('pulso'); }
   async function intentarFin(porFinal) {
@@ -186,7 +219,14 @@ const EDU = (function () {
       if (!s) cfg.toast('¡Terminaste este curso! 🎉', 4000);
     } else {
       finEnviado = false; // permite reintentar más adelante (p. ej. si sigue viendo)
-      mensaje(r.status === 0 ? 'Sin conexión: no pudimos guardar tu avance. Se reintentará.' : (r.j && r.j.error) || 'No se pudo guardar tu avance.');
+      if (r.status === 0) {
+        // Se guarda el evento fallido y se reintenta de verdad (online o 10 s, máx. 3 veces)
+        pendiente = { cuerpo: { curso: cursoAct, modulo: m.id, accion: 'fin', posicion: Math.floor(($('eduVideo') || {}).currentTime || 0) }, intentos: 0 };
+        programarReintento();
+        mensaje((r.timeout ? 'El servidor está tardando. Revisa tu conexión y reintenta.' : 'Sin conexión: no pudimos guardar tu avance.') + ' Se reintentará.');
+      } else {
+        mensaje((r.j && r.j.error) || 'No se pudo guardar tu avance.');
+      }
     }
   }
 

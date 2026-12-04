@@ -1,6 +1,8 @@
-const CACHE = "gwa-cliente-v9";
+const CACHE = "gwa-cliente-v10";
 const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
-const ASSETS = [BASE + "/", BASE + "/index.html", BASE + "/manifest.json", BASE + "/logo-color.png", BASE + "/pago-exitoso.html", BASE + "/asesor.html", BASE + "/asesor-manifest.json", BASE + "/educacion.css", BASE + "/educacion.js", BASE + "/origen-gwa.js"];
+// Solo lo necesario para abrir la app de clientes sin red. asesor.html y pago-exitoso.html
+// no se precargan: funcionan con red y, si se visitan, quedan en caché como cualquier navegación.
+const ASSETS = [BASE + "/", BASE + "/index.html", BASE + "/educacion.js", BASE + "/educacion.css", BASE + "/origen-gwa.js", BASE + "/logo-color.png", BASE + "/manifest.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -14,7 +16,37 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 
+function guardar(req, resp) {
+  if (resp && resp.ok && resp.type === "basic") {
+    const copia = resp.clone();
+    caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {});
+  }
+  return resp;
+}
+
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  // Solo el mismo origen: webhooks (app.rioagencymarketing.com), fuentes, Bold, etc. van directo a la red
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === "navigate") {
+    // Navegación: red primero (sin caché HTTP) y se actualiza la caché; sin red, caché y luego index.html
+    e.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then(resp => guardar(req, resp))
+        .catch(() => caches.match(req, { ignoreSearch: true })
+          .then(r => r || (/\/asesor\.html$/.test(url.pathname) ? Response.error() : caches.match(BASE + "/index.html"))))
+    );
+    return;
+  }
+
+  // Recursos estáticos: stale-while-revalidate
+  e.respondWith(
+    caches.match(req).then(enCache => {
+      const red = fetch(req).then(resp => guardar(req, resp)).catch(() => enCache || Response.error());
+      return enCache || red;
+    })
+  );
 });

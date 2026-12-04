@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,7 +28,7 @@
       --black: #17181C;
       --green: #16a34a;
       --green-bg: #dcfce7;
-      --amber: #d97706;
+      --amber: #b45309;
       --amber-bg: #fef3c7;
       --border: #ECEDF1;
       --gray: #F4F5F7;
@@ -60,7 +61,7 @@
     }
     .header-logo { height: 24px; width: auto; object-fit: contain; margin-left: auto; }
     .back-btn {
-      width: 38px; height: 38px; background: var(--gray);
+      width: 44px; height: 44px; background: var(--gray);
       border: none; border-radius: 50%; color: var(--text); font-size: 20px;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; transition: background .2s;
@@ -104,7 +105,7 @@
     .scroll > .card:nth-child(4) { animation-delay: .18s; }
     .scroll > .card:nth-child(5) { animation-delay: .24s; }
     .card-title {
-      font-size: 11px; font-weight: 800; color: var(--muted);
+      font-size: 12px; font-weight: 800; color: var(--muted);
       text-transform: uppercase; letter-spacing: .6px; margin-bottom: 14px;
     }
 
@@ -147,9 +148,13 @@
     .btn-secondary:hover { background: var(--border); }
     .btn-green    { background: var(--green); color: #fff; }
     .btn:disabled { opacity: .4; pointer-events: none; }
-    .btn:focus-visible, .back-btn:focus-visible, .float-btn:focus-visible {
-      outline: 2px solid var(--brand); outline-offset: 2px;
+    .btn:focus-visible, .back-btn:focus-visible, .float-btn:focus-visible,
+    .doc-upload-btn:focus-visible, .pago-dl:focus-visible, .link-btn:focus-visible,
+    .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible,
+    .otp-digit:focus-visible {
+      outline: 3px solid var(--brand); outline-offset: 2px;
     }
+    h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 
     /* ── BOTTOM BAR ── */
     .bottom-bar {
@@ -186,7 +191,7 @@
       width: 28px; height: 28px; border-radius: 50%;
       border: 2.5px solid var(--border); background: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 800; color: var(--muted);
+      font-size: 12px; font-weight: 800; color: var(--muted);
       flex-shrink: 0; transition: all .3s;
     }
     .etapa-dot.done { background: var(--brand-grad); border-color: var(--brand); color: #fff; }
@@ -194,7 +199,7 @@
     .etapa-linea { flex: 1; height: 2.5px; background: var(--border); transition: background .3s; }
     .etapa-linea.done { background: var(--brand); }
     .etapas-labels { display: flex; justify-content: space-between; }
-    .etapa-label { font-size: 10px; color: var(--muted); font-weight: 700; text-align: center; flex: 1; }
+    .etapa-label { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; flex: 1; }
     .etapa-label.active { color: var(--brand); }
 
     /* ── DOCUMENTOS ── */
@@ -220,11 +225,24 @@
     .doc-status.missing { color: var(--amber); font-weight: 700; }
     .doc-upload-btn {
       margin-left: auto; font-size: 12px; font-weight: 800;
-      padding: 8px 14px; border-radius: 20px; border: none;
+      padding: 8px 14px; min-height: 44px; min-width: 44px; border-radius: 22px; border: none;
       background: var(--brand-grad); color: #fff; cursor: pointer; flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(224,27,27,.25);
     }
     .file-hidden { display: none; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    .file-item:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }
+    .link-btn {
+      background: none; border: none; font: inherit; color: var(--muted);
+      text-decoration: underline; cursor: pointer; padding: 12px 8px; min-height: 44px;
+    }
+    .campo-ayuda { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .campo [aria-invalid="true"] { border-color: var(--brand); }
+    .estado-error { text-align: center; padding: 8px 0; }
+    .estado-error p { font-size: 14px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
 
     /* ── HISTORIAL DE PAGOS ── */
     .pago-row {
@@ -241,6 +259,7 @@
       margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
       font-size: 12px; font-weight: 800; color: var(--brand);
       text-decoration: none; white-space: nowrap; cursor: pointer;
+      min-height: 44px; padding: 0 6px;
     }
     .pago-dl svg { width: 14px; height: 14px; }
 
@@ -251,7 +270,7 @@
       background: #fff;
     }
     .notif-item.nueva { border-left: 3px solid var(--brand); background: #FFFBFB; }
-    .notif-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .notif-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .notif-texto { font-size: 14px; line-height: 1.5; }
 
     /* ── FLOAT BUTTONS ── */
@@ -278,7 +297,7 @@
     .step-dot {
       width: 26px; height: 26px; border-radius: 50%;
       border: 2px solid var(--border); background: #fff;
-      color: var(--muted); font-size: 11px; font-weight: 800;
+      color: var(--muted); font-size: 12px; font-weight: 800;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       transition: all .3s;
     }
@@ -286,12 +305,12 @@
     .step-dot.active { border-color: var(--brand); color: var(--brand); box-shadow: 0 0 0 3px rgba(224,27,27,.12); }
     .step-line { flex: 1; height: 2px; background: var(--border); transition: background .3s; }
     .step-line.done { background: var(--brand); }
-    .step-label { color: var(--muted); font-size: 11px; margin-top: 8px; }
+    .step-label { color: var(--muted); font-size: 12px; margin-top: 8px; }
     .step-label span { color: var(--brand); font-weight: 800; }
 
     /* ── ARCHIVOS FORMULARIO ── */
     .file-item {
-      display: flex; align-items: center; gap: 12px;
+      position: relative; display: flex; align-items: center; gap: 12px;
       padding: 14px; background: #fff;
       border: 1.5px solid var(--border); border-radius: 12px;
       margin-bottom: 10px; cursor: pointer; transition: border-color .2s;
@@ -305,7 +324,7 @@
     }
     .file-icon-wrap svg { width: 20px; height: 20px; }
     .file-item.ok .file-icon-wrap { background: var(--green-bg); color: var(--green); }
-    .file-item-info label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 3px; cursor: pointer; }
+    .file-item-info .file-item-titulo { font-size: 13px; font-weight: 700; display: block; margin-bottom: 3px; cursor: pointer; }
     .file-st { font-size: 12px; color: var(--muted); }
     .file-st.ok { color: var(--green); font-weight: 700; }
 
@@ -331,7 +350,7 @@
       box-shadow: 0 4px 12px rgba(224,27,27,.25);
     }
     .asesor-label {
-      font-size: 11px; font-weight: 800; color: var(--muted);
+      font-size: 12px; font-weight: 800; color: var(--muted);
       text-transform: uppercase; letter-spacing: .6px;
     }
     .asesor-nombre { font-size: 17px; font-weight: 800; letter-spacing: -.01em; margin-top: 2px; }
@@ -340,7 +359,7 @@
     .pago-nums { display: flex; gap: 0; margin: 14px 0 10px; }
     .pago-num { flex: 1; text-align: center; }
     .pago-num .valor { font-size: 18px; font-weight: 800; color: var(--black); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-    .pago-num .lbl   { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .pago-num .lbl   { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
     .pago-num + .pago-num { border-left: 1px solid var(--border); }
 
     /* ── SIN PROCESO ── */
@@ -375,7 +394,8 @@
       padding: 11px 22px; border-radius: 50px;
       font-size: 14px; font-weight: 700;
       opacity: 0; pointer-events: none;
-      transition: all .3s; white-space: nowrap; z-index: 9999;
+      transition: all .3s; z-index: 9999;
+      max-width: calc(100vw - 40px); text-align: center;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -448,13 +468,14 @@
     <div class="campo">
       <label for="inputTelefono">Número de celular</label>
       <input type="tel" id="inputTelefono" placeholder="+57 300 000 0000"
-             autocomplete="tel" inputmode="tel">
+             autocomplete="tel" inputmode="tel" aria-describedby="ayudaTelefono">
+      <p class="campo-ayuda" id="ayudaTelefono">Escribe el número con el indicativo del país, por ejemplo +57 300 123 4567 (Colombia) o +58 412 123 4567 (Venezuela).</p>
     </div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;">
       Te enviaremos un código de verificación por SMS al número que ingreses.
     </p>
     <label id="permisoOrigen" hidden style="margin:12px 0;line-height:1.5"><input type="checkbox" id="compartirOrigen"> Autorizo a GWA a guardar en mi expediente el canal y la campaña por los que llegué.</label>
-    <button class="btn btn-primary" onclick="enviarOTP()">Enviar código →</button>
+    <button class="btn btn-primary" id="btnEnviarOTP" onclick="enviarOTP()">Enviar código →</button>
   </div>
 </div>
 
@@ -469,17 +490,17 @@
   </div>
   <div class="scroll" style="padding-top:32px; text-align:center;">
     <div class="otp-grid" id="otpGrid">
-      <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 1">
+      <input class="otp-digit" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Dígito 1">
       <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 2">
       <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 3">
       <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 4">
       <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 5">
       <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Dígito 6">
     </div>
-    <button class="btn btn-primary" onclick="verificarOTP()" style="margin-bottom:16px;">Verificar →</button>
+    <button class="btn btn-primary" id="btnVerificarOTP" onclick="verificarOTP()" style="margin-bottom:16px;">Verificar →</button>
     <button class="btn btn-secondary" onclick="reenviarOTP()" id="btnReenviar">Reenviar código</button>
     <p style="margin-top:16px;font-size:13px;color:var(--muted);">
-      <span style="cursor:pointer;text-decoration:underline;" onclick="irA('screenLogin')">← Cambiar número</span>
+      <button type="button" class="link-btn" onclick="irA('screenLogin')">← Cambiar número</button>
     </p>
   </div>
 </div>
@@ -543,7 +564,14 @@
       <div>
         <div class="asesor-label">Tu asesor</div>
         <div class="asesor-nombre" id="asesorNombre">Asesor por asignar</div>
+        <p id="asesorNota" style="font-size:13px;color:var(--muted);margin-top:4px;display:none;">Pronto te asignaremos un asesor. Mientras tanto, escríbenos por WhatsApp.</p>
       </div>
+    </div>
+
+    <!-- ERROR DE CARGA (se muestra si el dashboard no responde) -->
+    <div class="card estado-error" id="dashError" role="alert" style="display:none;">
+      <p id="dashErrorMsg">No pudimos cargar tu información. Revisa tu conexión e inténtalo de nuevo.</p>
+      <button class="btn btn-primary" onclick="cargarDashboard()">Reintentar</button>
     </div>
 
     <!-- EDUCACIÓN -->
@@ -578,7 +606,8 @@
         <div class="pago-num"><div class="valor" id="restanteVal">$0</div><div class="lbl">Restante</div></div>
         <div class="pago-num"><div class="valor" id="totalVal">$0</div><div class="lbl">Total</div></div>
       </div>
-      <div class="progress-track" style="margin-bottom:6px;">
+      <p id="pagoAviso" role="status" style="font-size:13px;color:var(--amber);font-weight:700;margin-bottom:8px;display:none;">No pudimos cargar tu estado de pagos</p>
+      <div class="progress-track" id="pagoTrack" role="progressbar" aria-label="Porcentaje pagado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="margin-bottom:6px;">
         <div class="progress-fill green" id="pagoBar" style="width:0%"></div>
       </div>
       <p style="font-size:12px;color:var(--muted);text-align:right;" id="pagoPct">0% pagado</p>
@@ -596,12 +625,12 @@
     <div class="card" id="cardAbonos" style="display:none;">
       <div class="card-title">Historial de pagos</div>
       <div id="abonosWrap"></div>
-      <button class="btn btn-primary" style="margin-top:14px;" onclick="irA('screenAbono')">+ Registrar abono</button>
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="irA('screenAbono'); actualizarAbonoVivo();">+ Registrar abono</button>
     </div>
 
     <!-- NOTIFICACIONES -->
     <div class="card">
-      <div class="card-title">Notificaciones <span id="badgeNotif" style="background:var(--brand);color:#fff;border-radius:99px;padding:1px 8px;font-size:11px;display:none;"></span></div>
+      <div class="card-title">Notificaciones <span id="badgeNotif" style="background:var(--brand);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;display:none;"></span></div>
       <div id="notifsWrap">
         <p style="color:var(--muted);font-size:13px;">Sin notificaciones por ahora.</p>
       </div>
@@ -611,12 +640,12 @@
 
   <!-- BOTONES FLOTANTES -->
   <div class="float-btns">
-    <a class="float-btn wa" id="btnWA" href="https://wa.me/17867788242" target="_blank" title="WhatsApp asesor" aria-label="Hablar por WhatsApp">
+    <a class="float-btn wa" id="btnWA" href="https://wa.me/17867788242" target="_blank" rel="noopener noreferrer" title="WhatsApp asesor" aria-label="Hablar por WhatsApp">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
     </a>
-    <button class="float-btn ayuda" onclick="toast('¿Necesitas ayuda? Escribe a tu asesor por WhatsApp.')" aria-label="Ayuda">
+    <a class="float-btn ayuda" href="https://wa.me/17867788242?text=Hola%2C%20necesito%20ayuda%20con%20mi%20proceso%20en%20la%20app%20GWA" target="_blank" rel="noopener noreferrer" title="Ayuda" aria-label="Ayuda por WhatsApp">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    </button>
+    </a>
   </div>
 </div>
 
@@ -646,7 +675,7 @@
       Iniciar mi proceso →
     </button>
     <button class="btn" data-edu-entrada style="max-width:300px;margin-top:10px;display:none;background:var(--gray);color:var(--text);" onclick="EDU.abrir()">Ver cursos de educación</button>
-    <a class="float-btn wa" href="https://wa.me/17867788242" target="_blank"
+    <a class="float-btn wa" href="https://wa.me/17867788242" target="_blank" rel="noopener noreferrer"
        style="margin-top:10px;width:auto;border-radius:30px;padding:12px 20px;font-size:14px;font-weight:800;gap:8px;display:flex;align-items:center;">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       Hablar con un asesor
@@ -680,27 +709,27 @@
     <div class="perf-step active" data-step="0">
       <div class="form-grid">
         <div class="campo">
-          <label>Fecha de carga</label>
-          <input type="date" name="fechaCarga" class="locked" readonly tabindex="-1">
+          <label for="pf-fechaCarga">Fecha de carga</label>
+          <input type="date" name="fechaCarga" class="locked" readonly tabindex="-1" id="pf-fechaCarga">
         </div>
         <div class="campo">
-          <label>Mes de carga</label>
-          <input type="text" name="mesCarga" class="locked" readonly tabindex="-1">
+          <label for="pf-mesCarga">Mes de carga</label>
+          <input type="text" name="mesCarga" class="locked" readonly tabindex="-1" id="pf-mesCarga">
         </div>
       </div>
       <div class="campo">
-        <label>País destino <span style="color:var(--brand)">*</span></label>
-        <select name="pais" id="paisPerfil" required>
+        <label for="paisPerfil">País destino <span style="color:var(--brand)">*</span></label>
+        <select name="pais" id="paisPerfil" required aria-required="true">
           <option value="">Seleccionar</option>
           <option>Croacia</option><option>Polonia</option><option>Hungría</option>
-          <option>Eslovaquia</option><option>R. checa</option><option>Canada</option>
+          <option>Eslovaquia</option><option value="R. checa">República Checa</option><option value="Canada">Canadá</option>
           <option>Suiza</option><option>España</option><option>Bélgica</option>
           <option>Estados Unidos</option><option>Alemania</option><option>Francia</option>
         </select>
       </div>
       <div class="campo" id="campoProceso" style="display:none;">
-        <label>Tipo de proceso</label>
-        <select name="tipoProceso">
+        <label for="pf-tipoProceso">Tipo de proceso</label>
+        <select name="tipoProceso" id="pf-tipoProceso">
           <option value="">Seleccionar</option>
           <option value="1_mes">Proceso a 1 mes</option>
           <option value="3_meses">Proceso a 3 meses</option>
@@ -710,24 +739,24 @@
 
     <!-- PASO 2 -->
     <div class="perf-step" data-step="1">
-      <div class="campo"><label>Nombre completo <span style="color:var(--brand)">*</span></label>
-        <input type="text" name="name" placeholder="Tu nombre y apellidos" required></div>
-      <div class="campo"><label>Ciudad de residencia <span style="color:var(--brand)">*</span></label>
-        <input type="text" name="ciudadResidencia" placeholder="Ciudad" required></div>
+      <div class="campo"><label for="pf-name">Nombre completo <span style="color:var(--brand)">*</span></label>
+        <input type="text" name="name" placeholder="Tu nombre y apellidos" required id="pf-name" aria-required="true" autocomplete="name"></div>
+      <div class="campo"><label for="pf-ciudadResidencia">Ciudad de residencia <span style="color:var(--brand)">*</span></label>
+        <input type="text" name="ciudadResidencia" placeholder="Ciudad" required id="pf-ciudadResidencia" aria-required="true" autocomplete="address-level2"></div>
       <div class="form-grid">
-        <div class="campo"><label>Fecha de nacimiento <span style="color:var(--brand)">*</span></label>
-          <input type="date" name="fechaNacimiento" required></div>
-        <div class="campo"><label>Edad <span style="color:var(--brand)">*</span></label>
-          <input type="number" name="edad" min="18" max="80" placeholder="18" required></div>
+        <div class="campo"><label for="pf-fechaNacimiento">Fecha de nacimiento <span style="color:var(--brand)">*</span></label>
+          <input type="date" name="fechaNacimiento" required id="pf-fechaNacimiento" aria-required="true" autocomplete="bday"></div>
+        <div class="campo"><label for="pf-edad">Edad <span style="color:var(--brand)">*</span></label>
+          <input type="number" name="edad" min="18" max="80" placeholder="18" required id="pf-edad" aria-required="true" inputmode="numeric"></div>
       </div>
       <div class="form-grid">
-        <div class="campo"><label>Sexo <span style="color:var(--brand)">*</span></label>
-          <select name="sexo" required>
+        <div class="campo"><label for="pf-sexo">Sexo <span style="color:var(--brand)">*</span></label>
+          <select name="sexo" required id="pf-sexo" aria-required="true">
             <option value="">Selecciona</option>
             <option>Masculino</option><option>Femenino</option><option>Otro</option>
           </select></div>
-        <div class="campo"><label>Nacionalidad <span style="color:var(--brand)">*</span></label>
-          <select name="nacionalidad" required>
+        <div class="campo"><label for="pf-nacionalidad">Nacionalidad <span style="color:var(--brand)">*</span></label>
+          <select name="nacionalidad" required id="pf-nacionalidad" aria-required="true">
             <option value="">Selecciona</option>
             <option>Colombiana</option><option>Venezolana</option><option>Ecuatoriana</option>
             <option>Peruana</option><option>Boliviana</option><option>Chilena</option>
@@ -739,77 +768,77 @@
           </select></div>
       </div>
       <div class="form-grid">
-        <div class="campo"><label>Tipo de documento <span style="color:var(--brand)">*</span></label>
-          <select name="tipoDocumento" required>
+        <div class="campo"><label for="pf-tipoDocumento">Tipo de documento <span style="color:var(--brand)">*</span></label>
+          <select name="tipoDocumento" required id="pf-tipoDocumento" aria-required="true">
             <option value="">Tipo</option>
             <option>Cédula de ciudadanía</option><option>Tarjeta de identidad</option>
             <option>Cédula de extranjería</option><option>Pasaporte</option>
           </select></div>
-        <div class="campo"><label>Número <span style="color:var(--brand)">*</span></label>
-          <input type="text" name="documento" placeholder="Número" required></div>
+        <div class="campo"><label for="pf-documento">Número <span style="color:var(--brand)">*</span></label>
+          <input type="text" name="documento" placeholder="Número" required id="pf-documento" aria-required="true"></div>
       </div>
-      <div class="campo"><label>Celular <span style="color:var(--brand)">*</span></label>
-        <input type="tel" name="telefono" id="perfTelefono" placeholder="+57 300 000 0000" required></div>
-      <div class="campo"><label>Correo electrónico</label>
-        <input type="email" name="email" placeholder="correo@ejemplo.com"></div>
-      <div class="campo"><label>Dirección <span style="color:var(--brand)">*</span></label>
-        <input type="text" name="direccion" placeholder="Dirección completa" required></div>
-      <div class="campo"><label>Profesión <span style="color:var(--brand)">*</span></label>
-        <input type="text" name="profesion" placeholder="Profesión u oficio" required></div>
+      <div class="campo"><label for="perfTelefono">Celular <span style="color:var(--brand)">*</span></label>
+        <input type="tel" name="telefono" id="perfTelefono" placeholder="+57 300 000 0000" required aria-required="true" autocomplete="tel" inputmode="tel"></div>
+      <div class="campo"><label for="pf-email">Correo electrónico</label>
+        <input type="email" name="email" placeholder="correo@ejemplo.com" id="pf-email" autocomplete="email"></div>
+      <div class="campo"><label for="pf-direccion">Dirección <span style="color:var(--brand)">*</span></label>
+        <input type="text" name="direccion" placeholder="Dirección completa" required id="pf-direccion" aria-required="true" autocomplete="street-address"></div>
+      <div class="campo"><label for="pf-profesion">Profesión <span style="color:var(--brand)">*</span></label>
+        <input type="text" name="profesion" placeholder="Profesión u oficio" required id="pf-profesion" aria-required="true"></div>
     </div>
 
     <!-- PASO 3 -->
     <div class="perf-step" data-step="2">
       <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5;">
-        Sube cada documento en formato PDF. Todos son obligatorios para continuar.
+        Sube cada documento en formato PDF (máximo 10 MB cada uno). Todos son obligatorios para continuar.
       </p>
-      <div class="file-item" id="fi-acuerdo" onclick="triggerUpload('acuerdo')">
+      <label class="file-item" id="fi-acuerdo" for="file-acuerdo">
         <div class="file-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
         <div class="file-item-info">
-          <label>Acuerdo de voluntades</label>
-          <div class="file-st" id="fs-acuerdo">Sin archivo</div>
+          <span class="file-item-titulo">Acuerdo de voluntades</span>
+          <div class="file-st" id="fs-acuerdo">Sin archivo · PDF de máximo 10 MB</div>
         </div>
-        <input type="file" name="acuerdo" accept="application/pdf" class="file-hidden" id="file-acuerdo" required onchange="onFileChange('acuerdo',this)">
-      </div>
-      <div class="file-item" id="fi-cv" onclick="triggerUpload('cv')">
+        <input type="file" name="acuerdo" accept="application/pdf" class="sr-only" id="file-acuerdo" required aria-required="true" aria-describedby="fs-acuerdo" onchange="onFileChange('acuerdo',this)">
+      </label>
+      <label class="file-item" id="fi-cv" for="file-cv">
         <div class="file-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></div>
         <div class="file-item-info">
-          <label>Hoja de vida</label>
-          <div class="file-st" id="fs-cv">Sin archivo</div>
+          <span class="file-item-titulo">Hoja de vida</span>
+          <div class="file-st" id="fs-cv">Sin archivo · PDF de máximo 10 MB</div>
         </div>
-        <input type="file" name="cv" accept="application/pdf" class="file-hidden" id="file-cv" required onchange="onFileChange('cv',this)">
-      </div>
-      <div class="file-item" id="fi-doc" onclick="triggerUpload('doc')">
+        <input type="file" name="cv" accept="application/pdf" class="sr-only" id="file-cv" required aria-required="true" aria-describedby="fs-cv" onchange="onFileChange('cv',this)">
+      </label>
+      <label class="file-item" id="fi-doc" for="file-doc">
         <div class="file-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 17c.5-1.5 1.5-2.3 3-2.3s2.5.8 3 2.3"/><path d="M14 10h6"/><path d="M14 14h4"/></svg></div>
         <div class="file-item-info">
-          <label>Documento de identidad</label>
-          <div class="file-st" id="fs-doc">Sin archivo</div>
+          <span class="file-item-titulo">Documento de identidad</span>
+          <div class="file-st" id="fs-doc">Sin archivo · PDF de máximo 10 MB</div>
         </div>
-        <input type="file" name="doc" accept="application/pdf" class="file-hidden" id="file-doc" required onchange="onFileChange('doc',this)">
-      </div>
-      <div class="file-item" id="fi-pasaporte" onclick="triggerUpload('pasaporte')">
+        <input type="file" name="doc" accept="application/pdf" class="sr-only" id="file-doc" required aria-required="true" aria-describedby="fs-doc" onchange="onFileChange('doc',this)">
+      </label>
+      <label class="file-item" id="fi-pasaporte" for="file-pasaporte">
         <div class="file-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
         <div class="file-item-info">
-          <label>Pasaporte</label>
-          <div class="file-st" id="fs-pasaporte">Sin archivo</div>
+          <span class="file-item-titulo">Pasaporte</span>
+          <div class="file-st" id="fs-pasaporte">Sin archivo · PDF de máximo 10 MB</div>
         </div>
-        <input type="file" name="pasaporte" accept="application/pdf" class="file-hidden" id="file-pasaporte" required onchange="onFileChange('pasaporte',this)">
-      </div>
+        <input type="file" name="pasaporte" accept="application/pdf" class="sr-only" id="file-pasaporte" required aria-required="true" aria-describedby="fs-pasaporte" onchange="onFileChange('pasaporte',this)">
+      </label>
     </div>
 
     <!-- PASO 4 -->
     <div class="perf-step" data-step="3">
-      <div class="campo"><label>Número de pasaporte</label>
-        <input type="text" name="numeroPasaporte" placeholder="AB123456"></div>
-      <div class="campo"><label>¿Pasaporte vigente?</label>
-        <select name="vigente">
+      <div class="campo"><label for="pf-numeroPasaporte">Número de pasaporte</label>
+        <input type="text" name="numeroPasaporte" placeholder="AB123456" id="pf-numeroPasaporte"></div>
+      <div class="campo"><label for="pf-vigente">¿Pasaporte vigente?</label>
+        <select name="vigente" id="pf-vigente">
           <option value="">Seleccionar</option><option>Sí</option><option>No</option>
         </select></div>
       <div class="form-grid">
-        <div class="campo"><label>Fecha expedición</label>
-          <input type="date" name="fechaExpedicion"></div>
-        <div class="campo"><label>Fecha vencimiento</label>
-          <input type="date" name="fechaVencimiento"></div>
+        <div class="campo"><label for="pf-fechaExpedicion">Fecha expedición</label>
+          <input type="date" name="fechaExpedicion" id="pf-fechaExpedicion"></div>
+        <div class="campo"><label for="pf-fechaVencimiento">Fecha vencimiento</label>
+          <input type="date" name="fechaVencimiento" id="pf-fechaVencimiento"></div>
       </div>
     </div>
 
@@ -821,33 +850,33 @@
         <div id="precioPerfilEq" style="font-size:13px;color:var(--muted);margin-top:4px;"></div>
       </div>
       <div class="form-grid">
-        <div class="campo"><label>¿Viaja con pareja?</label>
-          <select name="pareja"><option value="no">No</option><option value="si">Sí</option></select></div>
-        <div class="campo"><label>Nombre acompañante</label>
-          <input type="text" name="acompanante" placeholder="Nombre"></div>
-        <div class="campo"><label>¿Sabe inglés?</label>
-          <select name="ingles"><option value="no">No</option><option value="si">Sí</option></select></div>
-        <div class="campo"><label>¿Puede conversar?</label>
-          <select name="conversacion"><option value="no">No</option><option value="si">Sí</option></select></div>
+        <div class="campo"><label for="pf-pareja">¿Viaja con pareja?</label>
+          <select name="pareja" id="pf-pareja"><option value="no">No</option><option value="si">Sí</option></select></div>
+        <div class="campo"><label for="pf-acompanante">Nombre acompañante</label>
+          <input type="text" name="acompanante" placeholder="Nombre" id="pf-acompanante" autocomplete="off"></div>
+        <div class="campo"><label for="pf-ingles">¿Sabe inglés?</label>
+          <select name="ingles" id="pf-ingles"><option value="no">No</option><option value="si">Sí</option></select></div>
+        <div class="campo"><label for="pf-conversacion">¿Puede conversar?</label>
+          <select name="conversacion" id="pf-conversacion"><option value="no">No</option><option value="si">Sí</option></select></div>
       </div>
       <div class="card" style="margin-bottom:14px;">
         <div class="card-title">Contacto de emergencia — Madre</div>
-        <div class="campo"><label>Nombre completo</label>
-          <input type="text" name="nombre_madre" placeholder="Nombre de la madre"></div>
-        <div class="campo"><label>Celular</label>
-          <input type="tel" name="celular_madre" placeholder="+57 300 000 0000"></div>
+        <div class="campo"><label for="pf-nombre_madre">Nombre completo</label>
+          <input type="text" name="nombre_madre" placeholder="Nombre de la madre" id="pf-nombre_madre" autocomplete="off"></div>
+        <div class="campo"><label for="pf-celular_madre">Celular</label>
+          <input type="tel" name="celular_madre" placeholder="+57 300 000 0000" id="pf-celular_madre" autocomplete="off" inputmode="tel"></div>
       </div>
       <div class="card" style="margin-bottom:14px;">
         <div class="card-title">Contacto de emergencia — Padre</div>
-        <div class="campo"><label>Nombre completo</label>
-          <input type="text" name="nombre_padre" placeholder="Nombre del padre"></div>
-        <div class="campo"><label>Celular</label>
-          <input type="tel" name="celular_padre" placeholder="+57 300 000 0000"></div>
+        <div class="campo"><label for="pf-nombre_padre">Nombre completo</label>
+          <input type="text" name="nombre_padre" placeholder="Nombre del padre" id="pf-nombre_padre" autocomplete="off"></div>
+        <div class="campo"><label for="pf-celular_padre">Celular</label>
+          <input type="tel" name="celular_padre" placeholder="+57 300 000 0000" id="pf-celular_padre" autocomplete="off" inputmode="tel"></div>
       </div>
-      <div class="campo"><label>Experiencia laboral</label>
-        <textarea name="experiencia" placeholder="Describe tu experiencia relevante..."></textarea></div>
-      <div class="campo"><label>Comentarios</label>
-        <textarea name="comentarios" placeholder="Algo más que quieras decirnos..."></textarea></div>
+      <div class="campo"><label for="pf-experiencia">Experiencia laboral</label>
+        <textarea name="experiencia" placeholder="Describe tu experiencia relevante..." id="pf-experiencia"></textarea></div>
+      <div class="campo"><label for="pf-comentarios">Comentarios</label>
+        <textarea name="comentarios" placeholder="Algo más que quieras decirnos..." id="pf-comentarios"></textarea></div>
     </div>
 
   </div>
@@ -871,7 +900,8 @@
   <div class="scroll">
     <div class="campo">
       <label for="abonoValor" id="abonoValorLabel">Valor del abono</label>
-      <input type="number" id="abonoValor" placeholder="Ej: 500000" min="0">
+      <input type="text" id="abonoValor" placeholder="Ej: 500000" inputmode="numeric" autocomplete="off" aria-describedby="abonoVivo">
+      <p class="campo-ayuda" id="abonoVivo" aria-live="polite"></p>
     </div>
     <p id="abonoMonedaNota" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 8px;"></p>
     <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:4px;">
@@ -879,7 +909,7 @@
     </p>
   </div>
   <div class="bottom-bar">
-    <button class="btn btn-primary" onclick="enviarAbono()">Ir al pago →</button>
+    <button class="btn btn-primary" id="btnAbono" onclick="enviarAbono()">Ir al pago →</button>
   </div>
 </div>
 
@@ -887,7 +917,7 @@
      PANTALLA 7 — ESPERANDO PAGO
 ══════════════════════════════════════════ -->
 <div class="screen" id="screenEsperandoPago">
-  <div class="success-wrap">
+  <div class="success-wrap" role="status" aria-live="polite">
     <div class="pay-wait-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
     </div>
@@ -896,6 +926,10 @@
       Serás redirigido a la pasarela de pago Bold para completar tu proceso.
     </p>
     <div class="spinner"></div>
+    <div id="pagoLento" style="display:none;margin-top:24px;max-width:300px;width:100%;">
+      <p style="color:var(--muted);font-size:14px;margin-bottom:14px;">Esto está tardando más de lo normal.</p>
+      <button type="button" class="btn btn-secondary" onclick="volverDesdePago()">Volver</button>
+    </div>
   </div>
 </div>
 
@@ -903,7 +937,7 @@
      TOAST / LOADER
 ══════════════════════════════════════════ -->
 <div id="toast" role="status"></div>
-<div id="loader"><div class="spinner"></div><p id="loaderMsg">Cargando...</p></div>
+<div id="loader" role="status" aria-live="polite"><div class="spinner"></div><p id="loaderMsg">Cargando...</p></div>
 
 <script src="educacion.js"></script>
 <script src="origen-gwa.js"></script>
@@ -959,8 +993,16 @@ try { sesion = JSON.parse(sessionStorage.getItem("gwa_sesion")); } catch(e){}
 ══════════════════════════════════════════ */
 function irA(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+  const pantalla = document.getElementById(id);
+  pantalla.classList.add("active");
   window.scrollTo(0, 0);
+  if (id !== "screenEsperandoPago") pararAvisoPagoLento();
+  // Accesibilidad: llevar el foco al título de la pantalla nueva
+  const titulo = pantalla.querySelector("h1, h2");
+  if (titulo && pantalla.getAttribute("aria-hidden") !== "true") {
+    if (!titulo.hasAttribute("tabindex")) titulo.setAttribute("tabindex", "-1");
+    try { titulo.focus({ preventScroll: true }); } catch (e) {}
+  }
 }
 
 /* ══════════════════════════════════════════
@@ -982,30 +1024,69 @@ function countUp(el, target, formatter, dur = 900) {
 /* ══════════════════════════════════════════
    LOGIN
 ══════════════════════════════════════════ */
+// Candados contra doble envío: mientras una petición está en curso se ignoran nuevos clics.
+let enviandoOTP = false, verificandoOTP = false, enviandoPerfil = false, enviandoAbono = false;
+function bloquearBoton(id, on) { const b = document.getElementById(id); if (b) b.disabled = !!on; }
+
 async function enviarOTP() {
+  if (enviandoOTP) return;
   const tel = document.getElementById("inputTelefono").value.trim();
-  if (!tel || tel.length < 7) { toast("Ingresa un número válido"); return; }
+  if (!tel || tel.length < 7) { toast("Ingresa un número válido, por ejemplo +57 300 123 4567", 6000); return; }
+  enviandoOTP = true; bloquearBoton("btnEnviarOTP", true); bloquearBoton("btnReenviar", true);
+  let enviado = false;
   showLoader("Enviando código...");
   try {
     const r = await post(WH.login, { telefono: tel });
     if (r.ok) {
+      enviado = true;
       document.getElementById("otpSubtitulo").textContent = `Código enviado a ${tel}`;
       hideLoader(); irA("screenOtp");
+      iniciarCuentaReenvio();
       setTimeout(() => document.querySelector(".otp-digit").focus(), 300);
     } else {
-      hideLoader(); toast(r.mensaje || "Error enviando código");
+      hideLoader(); toast(r.error || r.mensaje || "Error enviando código", 6000);
     }
-  } catch(e) { hideLoader(); toast("Error de conexión"); }
+  } catch(e) { hideLoader(); if (!e.vencida) toast(msgErrorRed(e), 6000); }
+  finally {
+    enviandoOTP = false; bloquearBoton("btnEnviarOTP", false);
+    if (!enviado && !cuentaReenvio) bloquearBoton("btnReenviar", false);
+  }
+}
+
+// Cuenta regresiva de 60 s antes de permitir reenviar el código
+let cuentaReenvio = null;
+function iniciarCuentaReenvio() {
+  const btn = document.getElementById("btnReenviar");
+  if (!btn) return;
+  clearInterval(cuentaReenvio);
+  let seg = 60;
+  btn.disabled = true; btn.textContent = `Reenviar código (${seg}s)`;
+  cuentaReenvio = setInterval(() => {
+    seg--;
+    if (seg <= 0) {
+      clearInterval(cuentaReenvio); cuentaReenvio = null;
+      btn.disabled = false; btn.textContent = "Reenviar código";
+    } else btn.textContent = `Reenviar código (${seg}s)`;
+  }, 1000);
 }
 
 /* ══════════════════════════════════════════
    OTP INPUT HANDLING
 ══════════════════════════════════════════ */
+// Reparte varios dígitos (pegar / autocompletar SMS) desde la casilla "desde"
+function repartirOTP(arr, desde, digitos) {
+  let j = desde;
+  for (const d of digitos) { if (j >= arr.length) break; arr[j].value = d; j++; }
+  arr[Math.min(j, arr.length - 1)].focus();
+  if (getOTP().length === arr.length) verificarOTP();
+}
 document.querySelectorAll(".otp-digit").forEach((inp, i, arr) => {
   inp.addEventListener("input", e => {
     const v = inp.value.replace(/\D/g, "");
+    if (v.length > 1) { inp.value = ""; repartirOTP(arr, i, v); return; }
     inp.value = v.slice(0, 1);
     if (v && i < arr.length - 1) arr[i+1].focus();
+    if (v && getOTP().length === arr.length) verificarOTP();
   });
   inp.addEventListener("keydown", e => {
     if (e.key === "Backspace" && !inp.value && i > 0) arr[i-1].focus();
@@ -1013,8 +1094,9 @@ document.querySelectorAll(".otp-digit").forEach((inp, i, arr) => {
   inp.addEventListener("paste", e => {
     e.preventDefault();
     const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g,"");
-    arr.forEach((a, j) => { a.value = text[j] || ""; });
-    arr[Math.min(text.length, arr.length-1)].focus();
+    if (!text) return;
+    arr.forEach((a, j) => { if (j >= i) a.value = ""; });
+    repartirOTP(arr, i, text);
   });
 });
 
@@ -1023,9 +1105,11 @@ function getOTP() {
 }
 
 async function verificarOTP() {
+  if (verificandoOTP) return;
   const otp = getOTP();
   if (otp.length < 6) { toast("Ingresa el código completo"); return; }
   const tel = document.getElementById("inputTelefono").value.trim();
+  verificandoOTP = true; bloquearBoton("btnVerificarOTP", true);
   showLoader("Verificando...");
   try {
     const datos = { telefono: tel, otp };
@@ -1034,17 +1118,21 @@ async function verificarOTP() {
     }
     const r = await post(WH.otp, datos);
     if (r.ok) {
-      sesion = { contactId: r.contactId, nombre: r.nombre.trim(), telefono: tel, token: r.token || null };
+      sesion = { contactId: r.contactId, nombre: String(r.nombre || "").trim(), telefono: tel, token: r.token || null };
       sessionStorage.setItem("gwa_sesion", JSON.stringify(sesion));
       hideLoader();
+      clearInterval(cuentaReenvio); cuentaReenvio = null;
       cargarDashboard();
     } else {
-      hideLoader(); toast(r.error || "Código incorrecto");
+      hideLoader();
+      toast(r.error || r.mensaje || "El código no coincide o ya venció. Revisa el SMS o pide uno nuevo.", 6000);
     }
-  } catch(e) { hideLoader(); toast("Error de conexión"); }
+  } catch(e) { hideLoader(); if (!e.vencida) toast(msgErrorRed(e), 6000); }
+  finally { verificandoOTP = false; bloquearBoton("btnVerificarOTP", false); }
 }
 
 async function reenviarOTP() {
+  if (cuentaReenvio) return;
   document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
   await enviarOTP();
 }
@@ -1052,12 +1140,39 @@ async function reenviarOTP() {
 /* ══════════════════════════════════════════
    DASHBOARD
 ══════════════════════════════════════════ */
+// cargaId descarta respuestas tardías (p. ej. si el usuario cerró sesión mientras cargaba)
+let cargaId = 0;
+const esperar = ms => new Promise(res => setTimeout(res, ms));
 async function cargarDashboard() {
   if (!sesion) { irA("screenLogin"); return; }
+  const miCarga = ++cargaId;
   irA("screenSkeleton");
+  const pausas = [1000, 3000]; // 2 reintentos ante fallo de red / 5xx
+  let r = null, ultimoError = null;
+  for (let intento = 0; intento <= pausas.length; intento++) {
+    try {
+      r = await post(WH.dashboard, { contactId: sesion.contactId });
+      if (miCarga !== cargaId) return;
+      // Reintentar solo si el servidor falló (5xx) o no respondió
+      if (r.ok !== true && (r._status >= 500 || r._vacio) && intento < pausas.length) {
+        r = null; await esperar(pausas[intento]);
+        if (miCarga !== cargaId || !sesion) return;
+        continue;
+      }
+      break;
+    } catch (e) {
+      if (miCarga !== cargaId || e.vencida) return;
+      ultimoError = e; r = null;
+      if (intento < pausas.length) { await esperar(pausas[intento]); if (miCarga !== cargaId || !sesion) return; }
+    }
+  }
+  if (miCarga !== cargaId) return;
+  if (!r || r.ok !== true) {
+    mostrarErrorDashboard(r ? (r.error || r.mensaje || "No pudimos cargar tu información.") : msgErrorRed(ultimoError));
+    return;
+  }
+  document.getElementById("dashError").style.display = "none";
   try {
-    const r = await post(WH.dashboard, { contactId: sesion.contactId });
-    if (!r.ok) { toast("Error cargando datos"); irA("screenLogin"); return; }
     if (!r.tieneProceso) {
       // Sin proceso activo
       const ini = (sesion.nombre || "?")[0].toUpperCase();
@@ -1068,7 +1183,20 @@ async function cargarDashboard() {
     renderDashboard(r);
     irA("screenDashboard");
     seguirDesdePanel();
-  } catch(e) { toast("Error de conexión"); irA("screenLogin"); }
+  } catch(e) { mostrarErrorDashboard("No pudimos mostrar tu información."); }
+}
+
+// Estado de error con botón "Reintentar" (no se cierra la sesión por un fallo de red)
+function mostrarErrorDashboard(msg) {
+  document.getElementById("dashErrorMsg").textContent = msg + " Revisa tu conexión e inténtalo de nuevo.";
+  document.getElementById("dashError").style.display = "";
+  if (sesion) {
+    const ini = (sesion.nombre || "?")[0].toUpperCase();
+    document.getElementById("dashAvatar").textContent = ini;
+    document.getElementById("dashNombre").textContent = sesion.nombre || "Mi proceso";
+  }
+  irA("screenDashboard");
+  toast(msg, 6000);
 }
 
 function renderDashboard(d) {
@@ -1081,6 +1209,7 @@ function renderDashboard(d) {
   const asesor = (d.asesor || "").trim();
   document.getElementById("asesorNombre").textContent = asesor || "Asesor por asignar";
   document.getElementById("asesorInicial").textContent = asesor ? asesor[0].toUpperCase() : "?";
+  document.getElementById("asesorNota").style.display = asesor ? "none" : "";
 
   // Etapas
   const etapaActual = d.proceso ? d.proceso.etapaIndex : -1;
@@ -1104,23 +1233,33 @@ function renderDashboard(d) {
     d.proceso ? `Etapa actual: ${d.proceso.etapaLabel}` : "Sin etapa asignada aún";
 
   // Pago (números animados)
-  const { total, pagado, restante, porcentaje } = d.pago || {};
+  const pagoOK = !!d.pago && d.pago.total != null && Number.isFinite(Number(d.pago.total));
+  const { total, pagado, restante, porcentaje } = pagoOK ? d.pago : {};
+  saldoPendiente = pagoOK && Number.isFinite(Number(restante)) ? Number(restante) : null;
+  document.getElementById("pagoAviso").style.display = pagoOK ? "none" : "";
   monedaProceso = d.moneda === "EUR" ? "EUR" : "COP";
   const lblV = document.getElementById("abonoValorLabel"); if (lblV) lblV.textContent = "Valor del abono (" + monedaProceso + ")";
   const notaM = document.getElementById("abonoMonedaNota");
   if (notaM) notaM.textContent = monedaProceso === "EUR"
     ? "Tu proceso está en euros (EUR). El pago se cobra en dólares (USD) al cambio del día; el comprobante y tu saldo se registran en euros."
     : "Tu proceso está en pesos colombianos (COP). El pago se cobra en COP.";
-  countUp(document.getElementById("pagadoVal"),   pagado,   fmt);
-  countUp(document.getElementById("restanteVal"), restante, fmt);
-  countUp(document.getElementById("totalVal"),    total,    fmt);
-  countUp(document.getElementById("pagoPct"), porcentaje || 0, v => v + "% pagado", 900);
+  const pct = pagoOK ? Math.max(0, Math.min(100, Number(porcentaje) || 0)) : 0;
+  if (pagoOK) {
+    countUp(document.getElementById("pagadoVal"),   pagado,   fmt);
+    countUp(document.getElementById("restanteVal"), restante, fmt);
+    countUp(document.getElementById("totalVal"),    total,    fmt);
+    countUp(document.getElementById("pagoPct"), pct, v => v + "% pagado", 900);
+  } else {
+    ["pagadoVal","restanteVal","totalVal"].forEach(id => { document.getElementById(id).textContent = "—"; });
+    document.getElementById("pagoPct").textContent = "—";
+  }
+  document.getElementById("pagoTrack").setAttribute("aria-valuenow", String(pct));
   const bar = document.getElementById("pagoBar");
   if (REDUCE_MOTION) {
-    bar.style.width = (porcentaje || 0) + "%";
+    bar.style.width = pct + "%";
   } else {
     bar.style.width = "0%";
-    setTimeout(() => { bar.style.width = (porcentaje || 0) + "%"; }, 60);
+    setTimeout(() => { bar.style.width = pct + "%"; }, 60);
   }
 
   // Documentos
@@ -1142,7 +1281,7 @@ function renderDashboard(d) {
         <label>${label}</label>
         <div class="doc-status ${link ? 'ok' : 'missing'}">${link ? "✓ Recibido" : "✗ Pendiente"}</div>
       </div>
-      ${link && urlSegura(link) !== "#" ? `<a class="doc-upload-btn" href="${esc(urlSegura(link))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;">Ver</a>` : ""}
+      ${link && urlSegura(link) !== "#" ? `<a class="doc-upload-btn" href="${esc(urlSegura(link))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Ver</a>` : ""}
       ${!link ? `<button class="doc-upload-btn" onclick="subirDocFaltante('${key}','${label}')">Subir</button>` : ""}
     `;
     docsWrap.appendChild(div);
@@ -1166,7 +1305,7 @@ function renderDashboard(d) {
             <div style="font-size:13px;font-weight:700;">${esc(p.concepto)}</div>
             <div style="font-size:12px;color:var(--muted);">${esc(p.fecha || "")}</div>
           </div>
-          <a href="${esc(urlSegura(p.comprobante))}" target="_blank" rel="noopener" download class="pago-dl">${ICONS.download} Descargar</a>`;
+          <a href="${esc(urlSegura(p.comprobante))}" target="_blank" rel="noopener noreferrer" download class="pago-dl">${ICONS.download} Descargar</a>`;
         wrapA.appendChild(div);
       });
     }
@@ -1186,7 +1325,10 @@ function renderDashboard(d) {
     });
     const badge = document.getElementById("badgeNotif");
     const nuevas = d.notificaciones.filter(n => n.nueva).length;
-    if (nuevas > 0) { badge.textContent = nuevas; badge.style.display = "inline"; }
+    if (nuevas > 0) {
+      badge.textContent = nuevas; badge.style.display = "inline";
+      badge.setAttribute("aria-label", nuevas === 1 ? "1 notificación nueva" : nuevas + " notificaciones nuevas");
+    } else { badge.style.display = "none"; badge.removeAttribute("aria-label"); }
   }
 }
 
@@ -1202,10 +1344,14 @@ function urlSegura(u) {
 
 // Moneda del proceso del cliente (COP o EUR); la entrega el dashboard.
 let monedaProceso = "COP";
+let saldoPendiente = null;
 function fmt(n) {
   const sym = monedaProceso === "EUR" ? "€" : "$";
-  if (!n) return sym + "0";
-  return sym + Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
+  if (n === null || n === undefined || n === "") return "—";
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "—";
+  if (!v) return sym + "0";
+  return sym + v.toLocaleString("es-CO", { maximumFractionDigits: 2 });
 }
 
 /* ══════════════════════════════════════════
@@ -1245,7 +1391,13 @@ async function actualizarPrecioPerfil() {
   const nac = (document.querySelector('#screenPerfilamiento [name="nacionalidad"]')?.value || "").toLowerCase();
   const col = nac.includes("colomb");
   if (!tasasEUR) {
-    try { const r = await fetch("https://open.er-api.com/v6/latest/EUR"); tasasEUR = (await r.json()).rates; } catch (e) {}
+    try { const r = await fetch("https://open.er-api.com/v6/latest/EUR"); tasasEUR = (await r.json()).rates || null; } catch (e) {}
+  }
+  if (!tasasEUR || !(Number(tasasEUR.COP) > 0) || !(Number(tasasEUR.USD) > 0)) {
+    tasasEUR = null; // se reintentará la próxima vez que se muestre el paso
+    eq.textContent = (col ? "Se cobra en pesos colombianos (COP)" : "Se cobra en dólares (USD)") +
+      ": valor de referencia; el monto exacto aparece en el link de pago.";
+    return;
   }
   const cop = Number(tasasEUR && tasasEUR.COP) > 0 ? Number(tasasEUR.COP) : 3630;
   const usd = Number(tasasEUR && tasasEUR.USD) > 0 ? Number(tasasEUR.USD) : 1.12;
@@ -1279,47 +1431,108 @@ function showPerfStep(idx) {
 }
 
 function perfNext() {
+  if (enviandoPerfil) return;
   if (!validarPerfStep(perfStep)) return;
   if (perfStep < 4) { perfStep++; showPerfStep(perfStep); }
   else enviarPerfilamiento();
 }
 function perfPrev() { if (perfStep > 0) { perfStep--; showPerfStep(perfStep); } }
 
+function etiquetaCampo(f) {
+  const lab = f.id ? document.querySelector(`label[for="${f.id}"]`) : null;
+  const t = lab ? (lab.querySelector(".file-item-titulo") || lab) : null;
+  return t ? t.textContent.replace("*", "").trim() : (f.name || "campo");
+}
+const MAX_PDF = 10 * 1024 * 1024;
 function validarPerfStep(step) {
   const section = document.querySelector(`.perf-step[data-step="${step}"]`);
+  section.querySelectorAll("[aria-invalid]").forEach(f => f.removeAttribute("aria-invalid"));
   for (const f of section.querySelectorAll("[required]")) {
     if (f.type === "file") {
       if (!f.files || !f.files.length) {
-        toast("Adjunta: " + f.closest(".file-item").querySelector("label").textContent);
+        f.setAttribute("aria-invalid", "true"); f.focus();
+        toast("Adjunta: " + etiquetaCampo(f), 6000);
         return false;
       }
+      const err = errorArchivoPDF(f.files[0]);
+      if (err) { f.setAttribute("aria-invalid", "true"); f.focus(); toast(etiquetaCampo(f) + ": " + err, 6000); return false; }
     } else if (!f.value.trim()) {
-      f.focus(); toast("Completa todos los campos obligatorios"); return false;
+      f.setAttribute("aria-invalid", "true");
+      f.focus(); toast("Falta: " + etiquetaCampo(f), 6000); return false;
     }
   }
   return true;
 }
+// Devuelve un mensaje si el archivo no es un PDF válido de máximo 10 MB
+function errorArchivoPDF(file) {
+  if (!file) return "Selecciona un archivo.";
+  const esPDF = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+  if (!esPDF) return "El archivo debe ser PDF.";
+  if (file.size > MAX_PDF) return "El archivo pesa más de 10 MB.";
+  return "";
+}
 
 /* ── ARCHIVOS PERFILAMIENTO ── */
-function triggerUpload(key) { document.getElementById("file-" + key).click(); }
 function onFileChange(key, inp) {
   const st = document.getElementById("fs-" + key);
   const fi = document.getElementById("fi-" + key);
+  inp.removeAttribute("aria-invalid");
   if (inp.files && inp.files[0]) {
+    const err = errorArchivoPDF(inp.files[0]);
+    if (err) {
+      inp.value = ""; inp.setAttribute("aria-invalid", "true");
+      st.textContent = err + " PDF de máximo 10 MB."; st.className = "file-st"; fi.classList.remove("ok");
+      toast(err, 6000); return;
+    }
     const kb = (inp.files[0].size / 1024).toFixed(0);
     st.textContent = `✓ ${inp.files[0].name} (${kb} KB)`;
     st.className = "file-st ok"; fi.classList.add("ok");
   } else {
-    st.textContent = "Sin archivo"; st.className = "file-st"; fi.classList.remove("ok");
+    st.textContent = "Sin archivo · PDF de máximo 10 MB"; st.className = "file-st"; fi.classList.remove("ok");
   }
 }
 
 /* ── ENVIAR PERFILAMIENTO + GENERAR LINK BOLD ── */
+// Redirige solo a la pasarela Bold por https; cualquier otro destino se rechaza.
+function linkPagoSeguro(link) {
+  try {
+    const u = new URL(String(link || ""));
+    const h = u.hostname.toLowerCase();
+    if (u.protocol === "https:" && (h === "bold.co" || h.endsWith(".bold.co"))) return u.href;
+  } catch (e) {}
+  return null;
+}
+function irAlPago(link) {
+  const url = linkPagoSeguro(link);
+  if (!url) return false;
+  setTimeout(() => { window.location.href = url; }, 800);
+  return true;
+}
+// Aviso si la pantalla de "Redirigiendo al pago" se queda más de 15 s
+let pagoLentoTimer = null, pantallaAntesDePago = null;
+function iniciarAvisoPagoLento(volverA) {
+  pantallaAntesDePago = volverA;
+  document.getElementById("pagoLento").style.display = "none";
+  clearTimeout(pagoLentoTimer);
+  pagoLentoTimer = setTimeout(() => { document.getElementById("pagoLento").style.display = ""; }, 15000);
+}
+function pararAvisoPagoLento() {
+  clearTimeout(pagoLentoTimer); pagoLentoTimer = null;
+  const el = document.getElementById("pagoLento"); if (el) el.style.display = "none";
+}
+function volverDesdePago() {
+  hideLoader();
+  const destino = pantallaAntesDePago || "screenDashboard";
+  irA(destino);
+  if (destino === "screenPerfilamiento") showPerfStep(perfStep);
+}
+
 async function enviarPerfilamiento() {
+  if (enviandoPerfil) return;
   if (!sesion?.contactId) { toast("Sesión expirada"); irA("screenLogin"); return; }
   const fd = new FormData();
   fd.append("contactId", sesion.contactId);
-  // Divisa automática por nacionalidad: Colombia -> COP $150.000, resto de LATAM -> EUR €37
+  // Divisa automática por nacionalidad: Colombia -> COP $150.000, resto de LATAM -> EUR €35
   const nac = (document.querySelector('#screenPerfilamiento [name="nacionalidad"]')?.value || "").toLowerCase();
   const divisaAuto = nac.includes("colomb") ? "COP" : "EUR";
   fd.append("divisa", divisaAuto);
@@ -1330,37 +1543,62 @@ async function enviarPerfilamiento() {
       else fd.append(f.name, f.value);
     });
 
+  enviandoPerfil = true; bloquearBoton("btnPerfNext", true); bloquearBoton("btnPerfPrev", true);
   showLoader("Procesando tu información...");
   irA("screenEsperandoPago");
+  iniciarAvisoPagoLento("screenPerfilamiento");
+  let redirigiendo = false;
   try {
     const r = await fetchFD(WH.perfilamiento, fd);
     hideLoader();
-    if (r.ok && r.linkPago) {
-      setTimeout(() => { window.location.href = r.linkPago; }, 800);
+    if (r.ok === true && r.linkPago && irAlPago(r.linkPago)) {
+      redirigiendo = true;
     } else {
-      toast("Error generando el link de pago. Intenta de nuevo."); irA("screenPerfilamiento");
+      toast(r.ok === true ? "El link de pago no es válido. Escríbenos por WhatsApp." : (r.error || r.mensaje || "Error generando el link de pago. Intenta de nuevo."), 6000);
+      irA("screenPerfilamiento"); showPerfStep(perfStep);
     }
-  } catch(e) { hideLoader(); toast("Error de conexión"); irA("screenPerfilamiento"); }
+  } catch(e) {
+    hideLoader();
+    if (e.vencida) return;
+    toast(msgErrorRed(e), 6000); irA("screenPerfilamiento"); showPerfStep(perfStep);
+  } finally {
+    if (!redirigiendo) { enviandoPerfil = false; bloquearBoton("btnPerfNext", false); bloquearBoton("btnPerfPrev", false); }
+  }
 }
 
 /* ══════════════════════════════════════════
    SUBIR DOCUMENTO FALTANTE
 ══════════════════════════════════════════ */
+let subiendoDoc = false;
 function subirDocFaltante(key, label) {
+  if (subiendoDoc) return;
   const inp = document.createElement("input");
   inp.type = "file"; inp.accept = "application/pdf";
   inp.onchange = async () => {
     if (!inp.files[0]) return;
+    if (!sesion) return;
+    const err = errorArchivoPDF(inp.files[0]);
+    if (err) { toast(err + " Sube un PDF de máximo 10 MB.", 6000); return; }
+    subiendoDoc = true;
     showLoader("Subiendo documento...");
     const fd = new FormData();
     fd.append("contactId", sesion.contactId);
     fd.append("tipoDoc", key);
     fd.append("archivo", inp.files[0]);
     try {
-      await fetchFD(BASE + "/cliente-subir-documento", fd);
-      hideLoader(); toast("Documento subido correctamente");
+      const r = await fetchFD(BASE + "/cliente-subir-documento", fd);
+      hideLoader();
+      if (!sesion) return;
+      if (r.ok !== true) {
+        toast(r.error || r.mensaje || "No pudimos subir el archivo. Revisa que sea PDF de menos de 10 MB e inténtalo otra vez.", 6000);
+        return;
+      }
+      toast("Documento subido correctamente");
       cargarDashboard();
-    } catch(e) { hideLoader(); toast("Error al subir. Intenta de nuevo."); }
+    } catch(e) {
+      hideLoader();
+      if (!e.vencida) toast(e.timeout ? msgErrorRed(e) : "No pudimos subir el archivo. Revisa que sea PDF de menos de 10 MB e inténtalo otra vez.", 6000);
+    } finally { subiendoDoc = false; }
   };
   inp.click();
 }
@@ -1368,34 +1606,62 @@ function subirDocFaltante(key, label) {
 /* ══════════════════════════════════════════
    ABONO
 ══════════════════════════════════════════ */
+// Monto del abono: solo dígitos (se ignoran puntos y comas de miles)
+function valorAbonoLimpio() {
+  return document.getElementById("abonoValor").value.replace(/[^\d]/g, "");
+}
+function actualizarAbonoVivo() {
+  const v = valorAbonoLimpio();
+  const partes = [];
+  if (v) partes.push("Vas a pagar " + fmt(Number(v)) + " " + monedaProceso + ".");
+  if (saldoPendiente != null && Number.isFinite(saldoPendiente)) partes.push("Saldo pendiente: " + fmt(saldoPendiente) + ".");
+  document.getElementById("abonoVivo").textContent = partes.join(" ");
+}
+document.getElementById("abonoValor").addEventListener("input", actualizarAbonoVivo);
+
 async function enviarAbono() {
-  const valor  = document.getElementById("abonoValor").value;
+  if (enviandoAbono) return;
+  if (!sesion) { irA("screenLogin"); return; }
+  const valor = valorAbonoLimpio();
   if (!valor || Number(valor) <= 0) { toast("Ingresa el valor del abono"); return; }
+  enviandoAbono = true; bloquearBoton("btnAbono", true);
   showLoader("Generando link de pago...");
   const fd = new FormData();
   fd.append("contactId", sesion.contactId);
   fd.append("valor", valor);
   irA("screenEsperandoPago");
+  iniciarAvisoPagoLento("screenAbono");
+  let redirigiendo = false;
   try {
     const r = await fetchFD(WH.abono, fd);
     hideLoader();
-    if (r.ok && r.linkPago) {
-      setTimeout(() => { window.location.href = r.linkPago; }, 800);
+    if (r.ok === true && r.linkPago && irAlPago(r.linkPago)) {
+      redirigiendo = true;
     } else {
-      toast("Error generando el link de pago. Intenta de nuevo."); irA("screenAbono");
+      toast(r.ok === true ? "El link de pago no es válido. Escríbenos por WhatsApp." : (r.error || r.mensaje || "Error generando el link de pago. Intenta de nuevo."), 6000);
+      irA("screenAbono");
     }
-  } catch(e) { hideLoader(); toast("Error de conexión. Intenta de nuevo."); irA("screenAbono"); }
+  } catch(e) {
+    hideLoader();
+    if (e.vencida) return;
+    toast(msgErrorRed(e), 6000); irA("screenAbono");
+  } finally {
+    if (!redirigiendo) { enviandoAbono = false; bloquearBoton("btnAbono", false); }
+  }
 }
 
 /* ══════════════════════════════════════════
    CERRAR SESIÓN
 ══════════════════════════════════════════ */
 function cerrarSesion() {
+  cargaId++; // descarta respuestas en vuelo
   sesion = null; sessionStorage.removeItem("gwa_sesion");
   document.getElementById('compartirOrigen').checked = false;
   document.getElementById("inputTelefono").value = "";
   document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
   irA("screenLogin");
+  // Recargar la página para no dejar datos del cliente en el DOM
+  location.replace(location.pathname);
 }
 
 /* ══════════════════════════════════════════
@@ -1403,28 +1669,52 @@ function cerrarSesion() {
 ══════════════════════════════════════════ */
 // Todas las llamadas llevan el token de sesión firmado que entrega verificar-otp.
 // Si el servidor responde 401 (token vencido o inválido) se cierra la sesión.
+// Al vencer la sesión se lanza un error {vencida:true}: los llamadores solo ocultan el loader y salen.
+const MSG_SESION_VENCIDA = "Tu sesión venció. Inicia sesión de nuevo.";
 function sesionVencida(r, status) {
   if (status === 401 && sesion) {
-    cerrarSesion(); toast("Tu sesión venció. Inicia sesión de nuevo.");
+    // El aviso se muestra tras recargar (cerrarSesion recarga la página)
+    try { sessionStorage.setItem("gwa_aviso", MSG_SESION_VENCIDA); } catch (e) {}
+    cerrarSesion();
     return true;
   }
   return false;
 }
 async function leerJSON(resp) {
   const txt = await resp.text();
-  let j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) {}
-  sesionVencida(j, resp.status);
+  let j = null;
+  if (!txt.trim()) {
+    j = { ok: false, error: "El servidor no respondió, intenta de nuevo.", _vacio: true };
+  } else {
+    try { j = JSON.parse(txt); } catch (e) { j = null; }
+    if (!j || typeof j !== "object") j = { ok: false, error: "El servidor no respondió, intenta de nuevo." };
+  }
+  if (sesionVencida(j, resp.status)) { const err = new Error("sesion vencida"); err.vencida = true; throw err; }
+  if (!resp.ok) j.ok = false;
+  j._status = resp.status;
   return j;
+}
+// fetch con límite de 45 s
+const TIMEOUT_MS = 45000;
+async function fetchConTimeout(url, opts) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  catch (e) { if (e.name === "AbortError") { const err = new Error("timeout"); err.timeout = true; throw err; } throw e; }
+  finally { clearTimeout(t); }
+}
+function msgErrorRed(e) {
+  return e && e.timeout ? "El servidor está tardando. Revisa tu conexión y reintenta." : "Error de conexión. Revisa tu internet e inténtalo de nuevo.";
 }
 async function post(url, data) {
   const cuerpo = (sesion && sesion.token) ? { ...data, token: sesion.token } : data;
-  const r = await fetch(url, { method:"POST",
+  const r = await fetchConTimeout(url, { method:"POST",
     headers:{"Content-Type":"application/json"}, body: JSON.stringify(cuerpo) });
   return leerJSON(r);
 }
 async function fetchFD(url, fd) {
   if (sesion && sesion.token && !fd.has("token")) fd.append("token", sesion.token);
-  const r = await fetch(url, { method:"POST", body: fd });
+  const r = await fetchConTimeout(url, { method:"POST", body: fd });
   return leerJSON(r);
 }
 
@@ -1434,10 +1724,12 @@ function showLoader(msg) {
 }
 function hideLoader() { document.getElementById("loader").classList.remove("show"); }
 
+let toastTimer = null;
 function toast(msg, ms = 3000) {
   const el = document.getElementById("toast");
+  clearTimeout(toastTimer);
   el.textContent = msg; el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), ms);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
 /* ══════════════════════════════════════════
@@ -1445,6 +1737,11 @@ function toast(msg, ms = 3000) {
 ══════════════════════════════════════════ */
 EDU.init({ api: BASE, getToken: () => sesion && sesion.token, irA, toast, onVencida: () => cerrarSesion() });
 if (sesion) { cargarDashboard(); }
+// Aviso pendiente tras recargar por sesión vencida
+try {
+  const aviso = sessionStorage.getItem("gwa_aviso");
+  if (aviso) { sessionStorage.removeItem("gwa_aviso"); toast(aviso, 6000); }
+} catch (e) {}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
