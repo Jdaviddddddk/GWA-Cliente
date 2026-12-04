@@ -2071,7 +2071,7 @@ async function consultarDevolucion() {
   if (!sesion || !sesion.token) return null;
   const miSesion = sesion;
   try {
-    const r = await post(WH.devolucion, { accion: "estado" });
+    const r = await post(WH.devolucion, { accion: "estado", contactId: sesion && sesion.contactId });
     if (sesion !== miSesion) return null;
     if (r.ok === true) { devolucion = normalizarDevolucion(r.devolucion); pintarTarjetaDevolucion(); return { ok: true }; }
   } catch (e) {}
@@ -2163,7 +2163,7 @@ async function enviarDevolucion() {
   showLoader("Enviando tu solicitud...");
   try {
     const r = await post(WH.devolucion, {
-      accion: "solicitar",
+      accion: "solicitar", contactId: sesion && sesion.contactId,
       motivo: document.getElementById("devoMotivo").value.trim().slice(0, 1000),
       aceptaTerminos: true,
       versionTerminos: "AV-2026-12"
