@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,7 +28,7 @@
       --black: #17181C;
       --green: #16a34a;
       --green-bg: #dcfce7;
-      --amber: #d97706;
+      --amber: #b45309;
       --amber-bg: #fef3c7;
       --border: #ECEDF1;
       --gray: #F4F5F7;
@@ -145,7 +146,7 @@
       display: flex; align-items: center; justify-content: center; gap: 9px; text-decoration: none; }
     .btn-wa svg { width: 19px; height: 19px; }
     .btn:disabled { opacity: .4; pointer-events: none; }
-    .btn:focus-visible, .back-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn:focus-visible, .back-btn:focus-visible, .otp-digit:focus-visible, .campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible, .doc-upload-btn:focus-visible, .pago-dl:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
     /* ── BOTTOM BAR ── */
     .bottom-bar {
@@ -684,7 +685,7 @@
 
   <div class="bottom-bar">
     <button class="btn btn-secondary btn-sm" onclick="irA('screenCliente')">Atrás</button>
-    <button class="btn btn-green" onclick="enviarPago()">Guardar pago</button>
+    <button class="btn btn-green" id="btnGuardarPago" onclick="enviarPago()">Guardar pago</button>
   </div>
 </div>
 
@@ -768,6 +769,7 @@ try { sesion = JSON.parse(sessionStorage.getItem("gwa_asesor")); } catch(e){}
 let perfilados = [];        // lista devuelta por asesor-perfilados
 let filtroEtapa = -1;       // -1 = todas
 let clienteActual = null;   // detalle del cliente abierto
+let aperturaId = 0;         // token de petición: descarta detalles que llegan tarde
 
 /* ══════════════════════════════════════════
    NAVEGACIÓN
@@ -788,14 +790,14 @@ async function enviarOTP() {
   try {
     const r = await post(WH.login, { telefono: tel });
     hideLoader();
-    if (r.ok) {
+    if (r.ok === true) {
       document.getElementById("otpSubtitulo").textContent =
         "Ingresa el código que enviamos a " + tel;
       document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
       irA("screenOtp");
       setTimeout(() => document.querySelector(".otp-digit").focus(), 250);
     } else {
-      toast(r.error || r.mensaje || "No encontramos un asesor con ese número");
+      toast(r.error || r.mensaje || "No encontramos un asesor con ese número", 6000);
     }
   } catch(e) { hideLoader(); toast("Error de conexión"); }
 }
@@ -830,7 +832,7 @@ async function verificarOTP() {
   try {
     const r = await post(WH.otp, { telefono: tel, otp });
     hideLoader();
-    if (r.ok && r.token) {
+    if (r.ok === true && r.token) {
       sesion = {
         token: r.token,
         asesorId: r.asesorId, nombre: r.nombre || "",
@@ -839,7 +841,7 @@ async function verificarOTP() {
       sessionStorage.setItem("gwa_asesor", JSON.stringify(sesion));
       cargarClientes();
     } else {
-      toast(r.error || r.mensaje || "Código incorrecto");
+      toast(r.error || r.mensaje || "El código no coincide o ya venció. Revisa el SMS o pide uno nuevo.", 6000);
       document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
       document.querySelector(".otp-digit").focus();
     }
@@ -868,10 +870,12 @@ async function cargarClientes() {
     const esperas = [1000, 1500, 2500, 3500];
     for (let i = 0; (r.vacio || r.neterror) && i < esperas.length; i++) {
       await new Promise(res => setTimeout(res, esperas[i]));
+      if (!sesion) { hideLoader(); return; }
       r = await post(WH.perfilados, { token: sesion.token });
     }
     hideLoader();
-    if (!r.ok) { toast(r.error || r.mensaje || "No se pudieron cargar los clientes"); return; }
+    if (r.vencida) return;
+    if (r.ok !== true) { toast(r.error || r.mensaje || "No se pudieron cargar los clientes", 6000); return; }
 
     perfilados = r.perfilados || [];
     const ini = (sesion.nombre || "?")[0].toUpperCase();
@@ -973,18 +977,24 @@ async function abrirCliente(item) {
   // item puede ser el objeto de la lista o el clienteActual (al volver del pago)
   const contactId = item && item.contactId;
   if (!contactId) return;
+  const miApertura = ++aperturaId;
   showLoader("Cargando cliente...");
   try {
     // Reintenta ante respuesta vacía (cuota de Sheets) o caída de red
     let r = await post(WH.detalle, { token: sesion.token, contactId });
     const esperas = [1000, 1500, 2500, 3500, 5000];
     for (let intento = 0; (r.vacio || r.neterror) && intento < esperas.length; intento++) {
+      if (miApertura !== aperturaId || !sesion) return;
       showLoader("Cargando cliente" + ".".repeat((intento % 3) + 1));
       await new Promise(res => setTimeout(res, esperas[intento]));
+      if (miApertura !== aperturaId || !sesion) return;
       r = await post(WH.detalle, { token: sesion.token, contactId });
     }
+    // Si mientras cargaba se abrió otro cliente o se cerró sesión, se descarta esta respuesta
+    if (miApertura !== aperturaId || !sesion) return;
     hideLoader();
-    if (!r.ok) { mostrarReintento(item, r.error || r.mensaje); return; }
+    if (r.vencida) return;
+    if (r.ok !== true) { mostrarReintento(item, r.error || r.mensaje); return; }
     // combinamos lo de la lista (nombre/pais/opportunityId) con el detalle
     clienteActual = Object.assign({}, item, r);
     // opportunityId puede venir en ambos; priorizamos el que exista
@@ -1085,7 +1095,8 @@ async function cambiarEtapa(nuevaIdx, nombre, actualIdx) {
       etapaIndex: nuevaIdx
     });
     hideLoader();
-    if (!r.ok) { toast(r.error || r.mensaje || "No se pudo actualizar la etapa"); return; }
+    if (r.vencida) return;
+    if (r.ok !== true) { toast(r.error || r.mensaje || "No se pudo actualizar la etapa", 6000); return; }
     clienteActual.etapaIndex = nuevaIdx;
     renderEtapas(nuevaIdx);
     const enLista = perfilados.find(c => c.contactId === clienteActual.contactId);
@@ -1127,7 +1138,7 @@ function renderPagos(d) {
         <div style="font-size:14px;font-weight:800;">${esc(a.concepto || "Pago")}</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(a.fecha || "")}</div>
       </div>
-      ${a.comprobante ? `<a class="pago-dl" href="${esc(a.comprobante)}" target="_blank" rel="noopener">Ver soporte</a>` : ""}`;
+      ${a.comprobante && urlSegura(a.comprobante) !== "#" ? `<a class="pago-dl" href="${esc(urlSegura(a.comprobante))}" target="_blank" rel="noopener noreferrer">Ver soporte</a>` : ""}`;
     wrap.appendChild(div);
   });
 }
@@ -1147,7 +1158,7 @@ function renderDocs(documentos) {
         <div class="doc-status ${link ? "ok" : "missing"}">${link ? "Cargado" : "Pendiente"}</div>
       </div>
       <div class="doc-actions">
-        ${link ? `<a class="doc-ver" href="${esc(link)}" target="_blank" rel="noopener">Ver</a>` : ""}
+        ${link && urlSegura(link) !== "#" ? `<a class="doc-ver" href="${esc(urlSegura(link))}" target="_blank" rel="noopener noreferrer">Ver</a>` : ""}
         <button class="doc-upload-btn">${link ? "Actualizar" : "Subir"}</button>
       </div>`;
     div.querySelector(".doc-upload-btn").onclick = () => subirDoc(key, label);
@@ -1169,7 +1180,8 @@ function subirDoc(key, label) {
     try {
       const r = await fetchFD(WH.documento, fd);
       hideLoader();
-      if (r && r.ok === false) { toast(r.error || r.mensaje || "No se pudo subir el documento"); return; }
+      if (r.vencida) return;
+      if (r.ok !== true) { toast(r.error || r.mensaje || "No se pudo subir el documento", 6000); return; }
       toast("Documento actualizado");
       abrirCliente(clienteActual);   // recarga el detalle con el nuevo link
     } catch(e) { hideLoader(); toast("Error al subir. Intenta de nuevo."); }
@@ -1192,7 +1204,8 @@ async function enviarNota() {
       texto: texto
     });
     hideLoader();
-    if (r && r.ok === false) { toast(r.error || r.mensaje || "No se pudo enviar"); return; }
+    if (r.vencida) return;
+    if (r.ok !== true) { toast(r.error || r.mensaje || "No se pudo enviar", 6000); return; }
     document.getElementById("notaTexto").value = "";
     toast("Notificación enviada al cliente");
   } catch(e) { hideLoader(); toast("Error de conexión"); }
@@ -1231,7 +1244,10 @@ function onSoporteChange(inp) {
   }
 }
 
+let guardandoPago = false;
 async function enviarPago() {
+  if (guardandoPago) return;
+  if (!sesion || !clienteActual?.contactId) { toast("Cliente no válido"); return; }
   const valor = document.getElementById("pagoValor").value;
   const file  = document.getElementById("file-soporte").files[0];
 
@@ -1251,65 +1267,109 @@ async function enviarPago() {
   fd.append("fechaSubida", fechaSubida);
   fd.append("registradoPor", sesion.nombre || "");
 
+  guardandoPago = true;
+  const btn = document.getElementById("btnGuardarPago"); if (btn) btn.disabled = true;
   showLoader("Guardando pago...");
   try {
     const r = await fetchFD(WH.pago, fd);
     hideLoader();
-    if (r && r.ok === false) { toast(r.error || r.mensaje || "No se pudo guardar el pago"); return; }
+    if (r.vencida) return;
+    if (r.neterror) {
+      // No sabemos si el servidor alcanzó a guardar: no invitar a reintentar a ciegas
+      toast("No sabemos si el pago se guardó. Revisa la ficha del cliente antes de reintentar.", 8000);
+      abrirCliente(clienteActual);
+      return;
+    }
+    if (r.ok !== true) { toast(r.error || r.mensaje || "No se pudo guardar el pago", 6000); return; }
     irA("screenPagoOk");
-  } catch(e) { hideLoader(); toast("Error de conexión. Intenta de nuevo."); }
+  } catch(e) { hideLoader(); toast("Error de conexión. Intenta de nuevo.", 6000); }
+  finally { guardandoPago = false; if (btn) btn.disabled = false; }
 }
 
 /* ══════════════════════════════════════════
    SESIÓN
 ══════════════════════════════════════════ */
 function cerrarSesion() {
+  aperturaId++;
   sesion = null; perfilados = []; clienteActual = null;
   sessionStorage.removeItem("gwa_asesor");
   document.getElementById("inputTelefono").value = "";
   document.querySelectorAll(".otp-digit").forEach(i => i.value = "");
   irA("screenLogin");
+  // Recargar para no dejar datos de clientes en el DOM
+  location.replace(location.pathname);
 }
 
 /* ══════════════════════════════════════════
    HELPERS
 ══════════════════════════════════════════ */
+const MSG_SESION_VENCIDA = "Tu sesión venció. Inicia sesión de nuevo.";
 async function parseSafe(r) {
+  // 401: token vencido o inválido -> cerrar sesión (el aviso se muestra tras recargar)
+  if (r.status === 401 && sesion) {
+    try { sessionStorage.setItem("gwa_aviso", MSG_SESION_VENCIDA); } catch (e) {}
+    cerrarSesion();
+    return { ok: false, vencida: true, error: MSG_SESION_VENCIDA };
+  }
   // El webhook a veces responde 200 con cuerpo vacío; no reventamos.
   const txt = await r.text();
   if (!txt || !txt.trim()) return { ok: false, vacio: true, error: "El servidor no respondió, intenta de nuevo." };
-  try { return JSON.parse(txt); }
+  let j;
+  try { j = JSON.parse(txt); }
   catch(e) { return { ok: false, error: "Respuesta no válida del servidor." }; }
+  if (!j || typeof j !== "object") return { ok: false, error: "Respuesta no válida del servidor." };
+  if (!r.ok) j.ok = false;
+  return j;
+}
+// fetch con límite de 45 s
+const TIMEOUT_MS = 45000;
+const MSG_TARDANDO = "El servidor está tardando. Revisa tu conexión y reintenta.";
+async function fetchConTimeout(url, opts) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+  finally { clearTimeout(t); }
+}
+function errorRed(e) {
+  const timeout = e && e.name === "AbortError";
+  return { ok: false, neterror: true, timeout, error: timeout ? MSG_TARDANDO : "Sin conexión, reintentando..." };
 }
 async function post(url, data) {
   try {
-    const r = await fetch(url, { method:"POST",
+    const r = await fetchConTimeout(url, { method:"POST",
       headers:{"Content-Type":"application/json"}, body: JSON.stringify(data) });
-    return parseSafe(r);
+    return await parseSafe(r);
   } catch(e) {
-    return { ok: false, neterror: true, error: "Sin conexión, reintentando..." };
+    return errorRed(e);
   }
 }
 async function fetchFD(url, fd) {
   // subir-documento y registrar-abono se comparten con la app del cliente: llevan el token del asesor.
   if (sesion && sesion.token && !fd.has("token")) fd.append("token", sesion.token);
   try {
-    const r = await fetch(url, { method:"POST", body: fd });
-    return parseSafe(r);
+    const r = await fetchConTimeout(url, { method:"POST", body: fd });
+    return await parseSafe(r);
   } catch(e) {
-    return { ok: false, neterror: true, error: "Sin conexión, reintentando..." };
+    return errorRed(e);
   }
 }
 
 function fmt(n) {
-  if (!n) return "$0";
-  return "$" + Math.round(Number(n)).toLocaleString("es-CO");
+  if (n === null || n === undefined || n === "") return "—";
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "—";
+  if (!v) return "$0";
+  return "$" + Math.round(v).toLocaleString("es-CO");
 }
 
 function esc(s) {
   return String(s == null ? "" : s)
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+// Solo permite enlaces http(s); cualquier otro esquema (javascript:, data:) se descarta.
+function urlSegura(u) {
+  return /^https?:\/\//i.test(String(u || "")) ? String(u) : "#";
 }
 
 function showLoader(msg) {
@@ -1318,10 +1378,12 @@ function showLoader(msg) {
 }
 function hideLoader() { document.getElementById("loader").classList.remove("show"); }
 
+let toastTimer = null;
 function toast(msg, ms = 3000) {
   const el = document.getElementById("toast");
+  clearTimeout(toastTimer);
   el.textContent = msg; el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), ms);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
 /* ══════════════════════════════════════════
@@ -1329,6 +1391,11 @@ function toast(msg, ms = 3000) {
 ══════════════════════════════════════════ */
 EDU.init({ api: BASE, getToken: () => sesion && sesion.token, irA, toast, onVencida: () => cerrarSesion() });
 if (sesion?.token) { cargarClientes(); }
+// Aviso pendiente tras recargar por sesión vencida
+try {
+  const aviso = sessionStorage.getItem("gwa_aviso");
+  if (aviso) { sessionStorage.removeItem("gwa_aviso"); toast(aviso, 6000); }
+} catch (e) {}
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
