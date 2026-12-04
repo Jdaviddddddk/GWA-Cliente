@@ -1,4 +1,4 @@
-const CACHE = "gwa-cliente-v10";
+const CACHE = "gwa-cliente-v11";
 const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
 // Solo lo necesario para abrir la app de clientes sin red. asesor.html y pago-exitoso.html
 // no se precargan: funcionan con red y, si se visitan, quedan en caché como cualquier navegación.
